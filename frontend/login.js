@@ -1,0 +1,4 @@
+'use strict';
+const form=document.getElementById('form-login'),botao=document.getElementById('entrar'),erro=document.getElementById('erro-login');
+fetch('/api/sessao',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('/');}).catch(()=>{});
+form.addEventListener('submit',async e=>{e.preventDefault();botao.disabled=true;botao.textContent='Entrando…';erro.hidden=true;try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:form.usuario.value,senha:form.senha.value})});if(r.ok){form.senha.value='';location.replace('/');return;}const dados=await r.json();erro.textContent=dados.erro||'Não foi possível entrar.';erro.hidden=false;form.senha.value='';}catch{erro.textContent='Não foi possível conectar ao monitor. Tente novamente.';erro.hidden=false;}finally{botao.disabled=false;botao.textContent='Entrar';}});

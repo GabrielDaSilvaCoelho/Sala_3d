@@ -1,0 +1,14 @@
+name: triade-monitor-ambiente
+services:
+  monitor:
+    build: .
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8092"
+      INFLUX_URL: ${INFLUX_DOCKER_URL:-http://host.docker.internal:8086}
+    ports:
+      - "127.0.0.1:${PORT:-8092}:8092"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

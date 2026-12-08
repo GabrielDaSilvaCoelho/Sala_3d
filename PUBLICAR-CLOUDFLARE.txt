@@ -1,0 +1,66 @@
+MONITOR AMBIENTAL COM LOGIN — PUBLICAR PELO CLOUDFLARE
+
+Estado desta entrega
+O aplicativo foi preparado e testado localmente. Nenhuma rota ou registro DNS
+foi alterado na conta Cloudflare. O endereço abaixo é uma sugestão para
+confirmar com o responsável: ambiente.triadesmart.com.br.
+
+1. ATUALIZAR NA VM
+Extraia Monitor-Ambiente-3D, copie o .env que já funciona e encerre a versão
+anterior com Ctrl+C. Execute iniciar.cmd ou npm start dentro da nova pasta.
+Abra http://localhost:8092. Deve aparecer a tela de login.
+Use o usuário e a senha definidos nesta conversa. O arquivo do backend já
+contém o hash da senha; não precisa reescrevê-la no .env.
+Confira dados reais depois de entrar e teste Sair.
+
+2. ESCOLHER O CONECTOR
+No Cloudflare, abra Networking > Tunnels (em algumas contas, Cloudflare One /
+Networks > Connectors). Escolha um túnel saudável que tenha um conector na
+MESMA VM onde o monitor está rodando. Não basta ele existir no DNS.
+Se o conector atual estiver em outra máquina, localhost aponta para essa
+outra máquina. Nesse caso, será necessário um conector na VM do monitor ou
+um endereço interno que ele alcance. O padrão deste pacote permanece
+127.0.0.1; não abrimos a aplicação para a rede automaticamente.
+Se for preciso criar um túnel novo, use Create Tunnel e execute na VM o
+comando de instalação mostrado pela sua conta. Não remova nem substitua
+serviços cloudflared usados pelos túneis que já atendem CRM, MQTT ou Node-RED.
+Não compartilhe o token de instalação.
+
+3. ADICIONAR UMA ROTA DE APLICAÇÃO
+No túnel escolhido, abra Routes > Add route > Published application
+(ou Public Hostname, conforme a interface).
+
+Subdomínio sugerido: ambiente
+Domínio: triadesmart.com.br
+Caminho: vazio
+Serviço: HTTP
+URL do serviço: 127.0.0.1:8092
+
+Não altere o cabeçalho Host da origem. O login verifica a origem dos pedidos.
+Salve apenas a nova rota. Preserve api, crm, ha, mqtt e www existentes.
+Não aponte o túnel para as portas do InfluxDB, Grafana ou Node-RED para
+publicar este monitor.
+
+4. CONFERIR O ENDEREÇO PÚBLICO
+Abra em janela anônima https://ambiente.triadesmart.com.br, se esse nome
+for o escolhido. Sem login, /api/painel deve responder 401. Após entrar,
+confira leituras, gráfico, cursor, exportação CSV e saída.
+A VM, o monitor e o cloudflared precisam continuar ligados.
+
+5. DOCKER
+A porta do Compose já está vinculada ao loopback do Windows. Um cloudflared
+rodando no Windows pode encaminhar para http://127.0.0.1:8092.
+Para acessar o monitor exclusivamente pelo HTTPS do Cloudflare em Docker,
+adicione COOKIE_SEGURO=true ao .env antes de recriar o container.
+Não use o endereço de origem HTTP como endereço público do navegador.
+
+ERROS MAIS COMUNS
+502: monitor parado ou rota apontando para outra máquina/porta.
+403 no login: cabeçalho Host alterado ou requisição de origem diferente.
+401 no /api/painel: sessão ausente/expirada; entrar novamente.
+429 no login: limite de tentativas; aguardar até 15 minutos.
+Dados indisponíveis após entrar: conferir token de leitura e conexão InfluxDB
+na VM; o login do monitor é separado da autorização do InfluxDB.
+
+Referência oficial consultada em 01/12/2026
+https://developers.cloudflare.com/tunnel/get-started/

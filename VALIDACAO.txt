@@ -1,0 +1,69 @@
+MONITOR AMBIENTE 3D — VALIDACAO — 01/12/2026
+
+- Projeto independente, configurado para TRD1003, bucket App Android,
+  medicao telemetria e campos temperatura/umidade.
+- Quatro testes Node passaram: CSV, selecao dos campos, API/consulta e
+  isolamento do token, erros de autenticacao e configuracao ausente.
+- Sintaxe de todos os arquivos JavaScript conferida.
+- Navegador com dados simulados: valores atuais, graficos, mudanca de periodo,
+  tabela paginada, exportacao CSV e modo painel verificados.
+- Visual branco com logo fornecida e cores Triade. Dois cards cinza-claro.
+- Grafico unico com duas series e eixos separados, sem o terceiro card.
+- Interface simplificada sem menu lateral, fundo branco e cards cinza
+  mais escuros (#e0e5e8), cantos de 4 px, sem sombras ou faixas decorativas.
+- Temperatura verde-petroleo e umidade amarela, no mesmo grafico.
+- Navegador com dados simulados: ausencia de menu, cores dos cards e modo
+  painel em 1280x720 verificados; grafico inteiro sem rolagem nesse modo.
+- Nova interface conferida com dados simulados: troca de periodo manteve
+  as duas series; em 1536x864 o modo painel nao possui rolagem.
+- Modo painel verificado em 1536x864: grafico conjunto inteiro na area visivel.
+- Imagem Docker final construida. Execucao do container consultou o servico
+  simulado e retornou ambas as grandezas para TRD1003.
+
+LIMITES
+- Nao foi usado token real nem acessado o InfluxDB da VM do usuario.
+- A integracao HTTP foi verificada com respostas CSV simuladas.
+- A consulta Flux precisa ser confirmada no banco real apos configurar o token
+  de leitura. Nao se afirma validacao do historico real de TRD1003.
+- Nenhuma configuracao ou dado do OEE foi alterado.
+- O pacote nao contem dados simulados em modo de producao: somente testes no
+  arquivo backend/monitor.test.cjs; o servidor normal consulta o InfluxDB.
+- Nao ha .env preenchido nem credenciais no pacote.
+REVISAO DE TEXTOS
+- Titulo Temperatura/Umidade. Logo, sala, status visual e textos auxiliares
+  retirados conforme marcacoes. Sintaxe e estrutura conferidas.
+- Interface desta revisao nao foi novamente testada no navegador.
+
+REVISAO DE INTERACAO E RESUMO
+- Caixa de valores no grafico e marcadores das duas curvas conferidos no
+  navegador com dados simulados. Sem leitura proxima indica Sem leitura.
+- Cards exibem minima e maxima das medias por intervalo e media aritmetica
+  dos intervalos disponiveis. Sem preenchimento de lacunas.
+- Modo painel verificado em 1280x720: pagina sem rolagem, grafico inteiro.
+- SVG usa dimensoes reais da area para evitar distorcao das fontes.
+
+LOGIN E CLOUDFLARE — 01/12/2026
+- Seis testes Node aprovados: CSV, Flux, consulta autenticada, erros Influx,
+  proteção por login/CSRF/cookie/logout e limite de tentativas.
+- Sintaxe de JavaScript conferida.
+- Navegador com dados simulados: login com credenciais solicitadas, gráfico
+  sobre fundo azul-escuro e logout retornando à tela de entrada.
+- Senha armazenada em hash scrypt, fora do frontend. Token Influx preservado
+  no servidor. Sessões HttpOnly, SameSite Strict e Secure no HTTPS reconhecido.
+- Nenhuma alteração em DNS, túneis ou serviços da VM foi executada.
+- Publicação depende da definição de hostname e de conector na VM correta.
+
+TEMA AZUL UNIFICADO
+- Fundo da página #0b1c2d. Cards e painel do gráfico #193149, com bordas
+  #36506a. Textos claros, temperatura #61d0d2 e umidade #e8cf35.
+- Navegador com dados simulados: login, fundo, identidade de cor dos dois
+  cards e gráfico, tooltip com ambas as medidas conferidos.
+- Sem alteração da autenticação ou da configuração Cloudflare nesta revisão.
+
+INTERVALO FIXO DE UM MINUTO
+- Todos os períodos (1h, 6h, 24h, 7d e 30d) usam aggregateWindow every 1m.
+- Seletor altera o alcance, preservando intervalo, lacunas e leitura atual.
+- Sete testes Node aprovados, incluindo o alcance e intervalo de cada opção.
+- Cursor utiliza busca binária, conferida com série de 43.200 intervalos.
+- Séries extensas preservam as linhas e os marcadores do cursor sem criar
+  um círculo SVG para cada ponto. Sem nova consulta ao InfluxDB de produção.

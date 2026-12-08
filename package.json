@@ -1,0 +1,14 @@
+{
+  "name": "triade-monitor-ambiente-3d",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node backend/start.cjs",
+    "dev": "node --watch backend/start.cjs",
+    "test": "node --test backend/monitor.test.cjs",
+    "check": "node --check backend/start.cjs && node --check backend/servidor.cjs && node --check backend/influx.cjs && node --check frontend/app.js && node --check backend/autenticacao.cjs && node --check frontend/login.js"
+  }
+}
