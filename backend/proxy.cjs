@@ -35,26 +35,19 @@ function prefixarPortal(conteudo) {
     .replace(/(["'`])\/(estilo\.css|portal\.js|logo-triade\.png)(?=[?#"'`])/g, '$1/dashboards/$2');
 }
 
-function reescreverRedirecionamento(valor, base, prefixo) {
-  if (!valor) return valor;
-  try {
-    const destino = new URL(valor, base);
-    if (destino.origin !== base.origin) return valor;
-    const caminhoBase = base.pathname.replace(/\/$/, '');
-    const caminho = destino.pathname.startsWith(caminhoBase)
-      ? destino.pathname.slice(caminhoBase.length)
-      : destino.pathname;
-    destino.pathname = `${prefixo}${caminho.startsWith('/') ? caminho : `/${caminho}`}`;
-    return destino.href;
-  } catch {
-    return valor;
+function reescreverRedirecionamento(valor, base, prefixo, atual) {
+  const destino = new URL(valor, atual);
+  if (destino.origin !== base.origin || !destino.pathname.startsWith(base.pathname)) {
+    throw new Error('Redirecionamento fora do módulo.');
   }
+  return prefixo + '/' + destino.pathname.slice(base.pathname.length) + destino.search + destino.hash;
 }
 
 async function proxy(req, res, base, prefixo, reescrever = valor => valor) {
   const entrada = new URL(req.url, 'http://monitor.local');
   const caminho = entrada.pathname.slice(prefixo.length).replace(/^\/+/, '');
-  const destino = new URL(caminho, base);
+  const destino = new URL(base);
+  destino.pathname = base.pathname + caminho;
   destino.search = entrada.search;
 
   const cabecalhos = new Headers();
@@ -76,7 +69,7 @@ async function proxy(req, res, base, prefixo, reescrever = valor => valor) {
     for (const [nome, valor] of resposta.headers) {
       if (HOP_BY_HOP.has(nome.toLowerCase())) continue;
       saida[nome] = nome.toLowerCase() === 'location'
-        ? reescreverRedirecionamento(valor, base, prefixo)
+        ? reescreverRedirecionamento(valor, base, prefixo, destino)
         : valor;
     }
 

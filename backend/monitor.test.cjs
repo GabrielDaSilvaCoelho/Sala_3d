@@ -74,3 +74,33 @@ test('todos os períodos mantêm intervalo de um minuto sem alterar o alcance',(
   assert.equal(periodos[periodo].segundos,60);assert.match(q.atual,/range\(start: -30d\)/);
  }
 });
+
+test('portal usa a sessão da Sala 3D para páginas, API e redirecionamentos', async () => {
+  const portal = http.createServer((req, res) => {
+    if (req.url === '/api/dashboards') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ dashboards: [], recebeuCookie: !!req.headers.cookie }));
+    }
+    if (req.url === '/inicio') {
+      res.writeHead(302, { Location: '/' });
+      return res.end();
+    }
+    res.setHeader('Content-Type', 'text/html');
+    res.end('<script src="/portal.js"></script>');
+  });
+  const app = criarServidor(configTeste({ OEE_PORTAL_URL: await ouvir(portal) }));
+  const base = await ouvir(app);
+  try {
+    assert.equal((await fetch(base + '/dashboards/', { redirect: 'manual' })).headers.get('location'), '/login');
+    assert.equal((await fetch(base + '/dashboards/api/dashboards')).status, 401);
+    const consultar = await cliente(base);
+    assert.ok((await (await consultar('/dashboards/')).text()).includes('src="/dashboards/portal.js"'));
+    assert.deepEqual(await (await consultar('/dashboards/api/dashboards')).json(), { dashboards: [], recebeuCookie: false });
+    assert.equal((await consultar('/dashboards/inicio', { redirect: 'manual' })).headers.get('location'), '/dashboards/');
+    await consultar('/api/logout', { method: 'POST', headers: { Origin: base } });
+    assert.equal((await consultar('/dashboards/api/dashboards')).status, 401);
+  } finally {
+    await fechar(app);
+    await fechar(portal);
+  }
+});
