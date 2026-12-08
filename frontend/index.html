@@ -4,7 +4,10 @@
 <body>
 <header><div class="sensor"><span id="sensor">TRD1003</span><strong id="conexao" role="status" class="somente-leitor">Conectando…</strong><small id="consulta">Atualização automática</small></div><div class="acoes"><span id="relogio"></span><button id="atualizar" type="button">Atualizar</button><button id="sair" type="button">Sair</button><button id="tela-cheia" type="button">Tela cheia</button></div></header>
 <main id="painel">
-
+ <nav class="modulos" aria-label="Módulos da plataforma">
+  <a href="/oee/"><strong>Configuração e operação OEE</strong><span>Configure sinais, produção e indicadores.</span></a>
+  <a href="/dashboards/"><strong>Portal Grafana</strong><span>Acompanhe os dashboards e resultados da operação.</span></a>
+ </nav>
  <div id="erro" role="alert" hidden></div>
  <section class="metricas" aria-label="Leituras atuais">
   <article class="metrica temperatura"><div class="metrica-topo"><h2>Temperatura atual</h2><span class="simbolo" aria-hidden="true">°C</span></div><p class="valor"><strong id="temperatura">—</strong><span>°C</span></p><p id="tempo-temperatura" class="metadado">Aguardando leitura do sensor</p><div class="estatisticas" id="estatisticas-temperatura" aria-label="Resumo dos intervalos do período"><span>Mínima <b id="min-temperatura">—</b></span><span>Média <b id="media-temperatura">—</b></span><span>Máxima <b id="max-temperatura">—</b></span><small id="base-temperatura">No período selecionado</small></div></article>

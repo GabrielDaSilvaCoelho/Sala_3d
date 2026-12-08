@@ -1,6 +1,6 @@
 # Monitor de temperatura e umidade — sala de impressão 3D
 
-Projeto próprio para o sensor **TRD1003**. Consulta diretamente o InfluxDB 2.x; não precisa iniciar OEE, PostgreSQL, Grafana ou qualquer JAR. O fluxo que já alimenta o InfluxDB precisa continuar funcionando.
+Projeto próprio para o sensor **TRD1003**. O monitor ambiental consulta diretamente o InfluxDB 2.x. A integração opcional com OEE e Grafana fica no mesmo domínio, atrás do login deste projeto.
 
 ## Início mais fácil no Windows
 
@@ -57,6 +57,19 @@ UMIDADE_MAXIMA é opcional e começa vazia: não há limite genérico configurad
 Se aparecer 401/403, confirme o token de leitura, o bucket e a organização. Alterações no `.env` exigem encerrar com Ctrl+C e iniciar novamente. O token do Grafana não é utilizado.
 
 O aplicativo somente consulta o banco: não escreve nem apaga medições. As consultas filtram os dois campos numéricos e não incluem o campo porta.
+
+## Integração OEE e Grafana
+
+Depois do login, a página inicial oferece atalhos para **Configuração e operação OEE** e **Portal Grafana**. As rotas `/oee/` e `/dashboards/` passam pelo servidor deste monitor e exigem a mesma sessão autenticada. O navegador não acessa diretamente as portas internas dos módulos.
+
+1. Na instalação atual, o código dos módulos está em `../oee-integrado`. Compile e inicie o backend OEE na mesma máquina, por padrão na porta 8080: `mvn -f ../oee-integrado/backend/pom.xml package` e depois `java -jar ../oee-integrado/backend/target/telemetria-api-1.1.0.jar --server.address=127.0.0.1`.
+2. Inicie o portal Grafana na mesma máquina, por padrão na porta 8090, com `PORTAL_HOST=127.0.0.1`, `PORTAL_PORT=8090`, `GRAFANA_URL`, `GRAFANA_PUBLIC_URL`, `GRAFANA_TOKEN` e `OEE_PUBLIC_URL=https://ambiente3d.triadesmart.com.br/oee/`. O token do Grafana permanece no processo do portal.
+3. No `.env` deste monitor, confirme `OEE_BACKEND_URL=http://127.0.0.1:8080`, `OEE_PORTAL_URL=http://127.0.0.1:8090` e informe `GRAFANA_PUBLIC_URL` com a mesma origem pública configurada no portal. Reinicie o monitor depois de alterar o `.env`.
+4. Mantenha o Cloudflare Tunnel apontado apenas para o monitor (porta 8092). Não publique as portas do backend OEE, do portal ou do Grafana diretamente na internet.
+
+O Portal Grafana usa o mesmo login do monitor para chegar à interface do portal. O Grafana pode pedir uma autenticação própria no iframe; para exibição embutida, habilite `allow_embedding=true` no Grafana e entre nele no navegador. A integração de contas do Grafana com o login do monitor não está configurada por este projeto.
+
+O repositório do monitor e o projeto `oee-integrado` precisam estar instalados na mesma máquina; o módulo OEE não foi copiado para este repositório. Se o monitor estiver em Docker, `127.0.0.1` dentro do container aponta para o próprio container. Nesse caso, configure `OEE_BACKEND_URL`, `OEE_PORTAL_URL` e `GRAFANA_PUBLIC_URL` para endereços internos alcançáveis pelo container, sem expor essas portas publicamente.
 
 ## VS Code e Docker
 

@@ -13,6 +13,15 @@ Use o usuário e a senha definidos nesta conversa. O arquivo do backend já
 contém o hash da senha; não precisa reescrevê-la no .env.
 Confira dados reais depois de entrar e teste Sair.
 
+Para mostrar o ConfigJson.OEE e o Portal Grafana após esse mesmo login, instale
+também o projeto oee-integrado na VM. Inicie o backend OEE na porta 8080 e o
+portal na porta 8090, ambos acessíveis apenas internamente. No .env do monitor,
+configure OEE_BACKEND_URL=http://127.0.0.1:8080,
+OEE_PORTAL_URL=http://127.0.0.1:8090 e GRAFANA_PUBLIC_URL com o endereço HTTPS
+público do Grafana. No processo do portal, configure OEE_PUBLIC_URL como
+https://ambiente3d.triadesmart.com.br/oee/ e use o mesmo GRAFANA_PUBLIC_URL.
+Reinicie os serviços depois de alterar as variáveis.
+
 2. ESCOLHER O CONECTOR
 No Cloudflare, abra Networking > Tunnels (em algumas contas, Cloudflare One /
 Networks > Connectors). Escolha um túnel saudável que tenha um conector na
